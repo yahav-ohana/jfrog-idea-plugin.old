@@ -5,8 +5,9 @@ on:
   # Triggers the workflow on labeled PRs only.
   pull_request_target:
     types: [ labeled ]
-  schedule:
-    - cron: '0 6 * * *' # Runs every day at 6:00 AM GMT
+  workflow_dispatch:
+  # schedule:
+    # - cron: '0 6 * * *' # Runs every day at 6:00 AM GMT
 
 # Ensures that only the latest commit is running for each PR at a time.
 concurrency:
@@ -33,6 +34,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           submodules: true
+          
+      - uses: jfrog-fastci/fastci@main  # Use the FastCI optimization action
+        with:
+          github_token: ${{secrets.GITHUB_TOKEN}}
+          fastci_otel_token: ${{ secrets.COROLOGIX_OTEL_TOKEN }}
+          bashi_log_level: info
 
       # Install required tools
       - name: Set up Java
